@@ -1,0 +1,26 @@
+# Local Postgres to run the API against (yarn db:up). The same image as the
+# functional tests. db/database.sql loads on the first start, while the volume is
+# empty; yarn db:reset drops the volume to load it again.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cocos
+      POSTGRES_PASSWORD: cocos
+      POSTGRES_DB: cocos
+    ports:
+      # Only reachable from this machine.
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - ./db/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP on purpose: while the seed loads, Postgres only listens on its
+      # Unix socket, so `up --wait` returns once the data is in.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'cocos', '-d', 'cocos']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

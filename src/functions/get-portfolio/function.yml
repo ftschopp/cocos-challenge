@@ -1,0 +1,6 @@
+getPortfolio:
+  handler: src/functions/get-portfolio/lambda.handler
+  events:
+    - httpApi:
+        method: GET
+        path: /portfolio

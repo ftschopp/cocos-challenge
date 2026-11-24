@@ -1,0 +1,54 @@
+{
+  "name": "cocos-challenge-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cocos Capital backend challenge: portfolio, instrument search and orders API on AWS Lambda",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "serverless offline start --reloadHandler",
+    "package": "serverless package",
+    "deploy": "serverless deploy",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e",
+    "test:all": "vitest run",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v && docker compose up -d --wait",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mjs"
+  },
+  "dependencies": {
+    "@middy/core": "^7.9.2",
+    "@middy/do-not-wait-for-empty-event-loop": "^7.9.2",
+    "@middy/http-header-normalizer": "^7.9.2",
+    "@middy/http-json-body-parser": "^7.9.2",
+    "@middy/util": "^7.9.2",
+    "decimal.js": "^10.6.0",
+    "pg": "^8.23.1",
+    "typeorm": "^0.3.31",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "serverless": "^3.40.0",
+    "serverless-esbuild": "^1.58.4",
+    "serverless-offline": "^13.10.2",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}

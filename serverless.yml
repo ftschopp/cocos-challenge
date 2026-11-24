@@ -1,0 +1,51 @@
+service: cocos-challenge
+frameworkVersion: '3'
+useDotenv: true
+# Kept at "warn" on purpose: see provider.runtime.
+configValidationMode: warn
+
+provider:
+  name: aws
+  # Serverless v3's config schema predates nodejs24.x, so it logs a validation
+  # warning; the runtime itself is supported by Lambda.
+  runtime: nodejs24.x
+  architecture: arm64
+  region: ${opt:region, 'us-east-1'}
+  stage: ${opt:stage, 'dev'}
+  memorySize: 512
+  # The Postgres timeouts in src/db/data-source.ts stay below this.
+  timeout: 10
+  logRetentionInDays: 14
+  environment:
+    # No default: without it, Serverless refuses to package or deploy.
+    DATABASE_URL: ${env:DATABASE_URL}
+    NODE_OPTIONS: --enable-source-maps
+    # TypeORM loads app-root-path on import; once bundled it can't infer the root
+    # from node_modules and may crash. TypeORM only uses it to look for ormconfig
+    # files, which this project doesn't have.
+    APP_ROOT_PATH: /var/task
+
+package:
+  individually: true
+
+# Each function lives in src/functions/<name>/ with its own function.yml.
+functions:
+  - ${file(src/functions/get-portfolio/function.yml)}
+  - ${file(src/functions/search-instruments/function.yml)}
+  - ${file(src/functions/create-order/function.yml)}
+  - ${file(src/functions/cancel-order/function.yml)}
+
+plugins:
+  - serverless-esbuild
+  - serverless-offline
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    sourcemap: true
+    target: node24
+    platform: node
+    format: cjs
+  serverless-offline:
+    httpPort: 3000

@@ -1,0 +1,152 @@
+# Ejemplos ejecutables con REST Client (VS Code: humao.rest-client).
+# Levantar la API con `yarn dev` (serverless-offline en el puerto 3000).
+# Ojo: los POST escriben en la base configurada en DATABASE_URL.
+# Con la base local de Docker, `yarn db:reset` la vuelve al seed.
+#
+# El portfolio y las órdenes son del usuario del header `Authorization: Bearer <userId>`,
+# donde iría un JWT. No es autenticación: el "token" es el id del usuario (ver el README).
+
+@baseUrl = http://localhost:3000
+@userId = 1
+
+### Portfolio del usuario: valor total, pesos disponibles y posiciones
+GET {{baseUrl}}/portfolio
+Authorization: Bearer {{userId}}
+
+### Portfolio sin el header Authorization (401)
+GET {{baseUrl}}/portfolio
+
+### Portfolio de un usuario inexistente (404)
+GET {{baseUrl}}/portfolio
+Authorization: Bearer 999
+
+### Buscar activos por ticker (la búsqueda no necesita usuario)
+GET {{baseUrl}}/instruments/search?q=ggal
+
+### Buscar por nombre: sin importar mayúsculas ni acentos ("Molinos Río de la Plata"...)
+GET {{baseUrl}}/instruments/search?q=rio&limit=5
+
+### Buscar con varios términos: cada uno tiene que aparecer en el ticker o en el nombre
+GET {{baseUrl}}/instruments/search?q=grupo%20gal
+
+### Orden MARKET de compra por cantidad de acciones (FILLED al último close)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "MARKET",
+  "size": 10
+}
+
+### Orden MARKET de compra por monto en pesos (se compran las acciones enteras que alcancen)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "MARKET",
+  "amount": 10000
+}
+
+### Orden MARKET de venta
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 54,
+  "side": "SELL",
+  "type": "MARKET",
+  "size": 100
+}
+
+### Orden LIMIT de compra (queda NEW y reserva los pesos)
+# @name limitOrder
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "LIMIT",
+  "price": 900,
+  "size": 20
+}
+
+### Cancelar la orden LIMIT anterior (solo se pueden cancelar órdenes NEW)
+POST {{baseUrl}}/orders/{{limitOrder.response.body.id}}/cancel
+Authorization: Bearer {{userId}}
+
+### Cancelar una orden ya FILLED (409)
+POST {{baseUrl}}/orders/2/cancel
+Authorization: Bearer {{userId}}
+
+### Cancelar la orden de otro usuario: la 5 es del usuario 1, así que para el 2 no existe (404)
+POST {{baseUrl}}/orders/5/cancel
+Authorization: Bearer 2
+
+### Rechazada por fondos insuficientes (201 con status REJECTED y rejectionReason)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "MARKET",
+  "size": 100000
+}
+
+### Rechazada por acciones insuficientes
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "SELL",
+  "type": "MARKET",
+  "size": 1000
+}
+
+### Request inválido: una orden LIMIT sin precio (400)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "LIMIT",
+  "size": 10
+}
+
+### Request inválido: el body no lleva userId, el usuario sale del header (400)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{userId}}
+Content-Type: application/json
+
+{
+  "userId": 2,
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "MARKET",
+  "size": 1
+}
+
+### Orden sin el header Authorization (401)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+
+{
+  "instrumentId": 47,
+  "side": "BUY",
+  "type": "MARKET",
+  "size": 1
+}

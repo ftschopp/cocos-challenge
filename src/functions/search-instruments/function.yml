@@ -1,0 +1,6 @@
+searchInstruments:
+  handler: src/functions/search-instruments/lambda.handler
+  events:
+    - httpApi:
+        method: GET
+        path: /instruments/search

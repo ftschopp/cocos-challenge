@@ -1,0 +1,6 @@
+createOrder:
+  handler: src/functions/create-order/lambda.handler
+  events:
+    - httpApi:
+        method: POST
+        path: /orders

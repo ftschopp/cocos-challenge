@@ -1,0 +1,7 @@
+node_modules/
+.serverless/
+.esbuild/
+coverage/
+db/database.sql
+CHALLENGE.md
+yarn.lock

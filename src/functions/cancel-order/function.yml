@@ -1,0 +1,6 @@
+cancelOrder:
+  handler: src/functions/cancel-order/lambda.handler
+  events:
+    - httpApi:
+        method: POST
+        path: /orders/{orderId}/cancel
